@@ -69,6 +69,10 @@ func TestPropertiesAndLiveNesting(t *testing.T) {
 	if err != nil || !strings.Contains(string(large), `9007199254740993`) {
 		t.Fatalf("custom JSON lost numeric precision: %s %v", large, err)
 	}
+	number, err := schema.Thing().SetProperty("number", json.Number("9007199254740993")).ToJSON()
+	if err != nil || !strings.Contains(string(number), `"number":9007199254740993`) {
+		t.Fatalf("JSON number was encoded as a string: %s %v", number, err)
+	}
 }
 
 func TestIdentifiersAndReferences(t *testing.T) {

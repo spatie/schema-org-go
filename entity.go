@@ -236,6 +236,9 @@ func (s *encoder) value(value any) (any, error) {
 		return value.Format("2006-01-02T15:04:05-07:00"), nil
 	case *time.Time:
 		return value.Format("2006-01-02T15:04:05-07:00"), nil
+	case json.Number:
+		_, err := json.Marshal(value)
+		return value, err
 	case json.Marshaler:
 		data, err := json.Marshal(value)
 		if err != nil {
