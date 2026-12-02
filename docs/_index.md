@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Generate Schema.org structured data in Go"
+githubUrl: https://github.com/spatie/schema-org-go
 branch: main
 ---
