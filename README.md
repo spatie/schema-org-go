@@ -41,7 +41,7 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 Requires Go 1.27 or newer.
 
 ```sh
-go get github.com/spatie/schema-org-go@v0.1.0
+go get github.com/spatie/schema-org-go@v0.1.1
 ```
 
 ## Usage
@@ -98,7 +98,7 @@ See the [documentation](https://spatie.be/docs/schema-org-go/v1/introduction) or
 
 ## Known issues
 
-Builders are mutable and are not safe for concurrent modification. Use `Referenced()` for circular relationships. Direct cycles and documents nested more than 1,000 levels return `ErrCycle`. Custom serializers own their validation and cycle handling.
+Builders are mutable and are not safe for concurrent modification. Use `Referenced()` for circular relationships. Cycles in serialized values and documents nested more than 1,000 levels return `ErrCycle`, including collections inside reference identifiers. Custom serializers own their validation and cycle handling.
 
 This is a vocabulary builder, not a Schema.org validator. Property setters are available on every entity and accept `any`, matching PHP's permissive runtime behavior rather than enforcing its documented property ranges. Schema.org primitive data types use Go values rather than constructors. `ThreeDimensionalModel()` emits the wire type `3DModel`.
 

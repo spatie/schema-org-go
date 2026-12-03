@@ -2,6 +2,11 @@
 
 All notable changes will be documented here.
 
+## v0.1.1 - 2026-12-03
+
+- Keep reference identifiers in the active encoder so cyclic and deeply nested identifier collections return `ErrCycle`.
+- Document reference identifier cycle and depth limits.
+
 ## v0.1.0 - 2026-12-02
 
 - Port Schema.org's fluent builders, live nested entities, identifiers and references to Go.

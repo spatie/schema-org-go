@@ -116,6 +116,10 @@ type Reference struct{ target *Entity }
 
 func (e *Entity) Referenced() *Reference { return &Reference{target: e} }
 func (r *Reference) ToArray() (map[string]any, error) {
+	return newEncoder().document(r)
+}
+
+func (r *Reference) render(s *encoder) (map[string]any, error) {
 	id := r.target.GetProperty("identifier")
 	if _, typed := id.(Document); id == nil || typed {
 		id = r.target.GetProperty("@id")
@@ -123,7 +127,7 @@ func (r *Reference) ToArray() (map[string]any, error) {
 	if _, typed := id.(Document); typed {
 		id = nil
 	}
-	value, err := newEncoder().value(id)
+	value, err := s.value(id)
 	return map[string]any{"@id": value}, err
 }
 func (r *Reference) MarshalJSON() ([]byte, error) { return ToJSON(r) }
@@ -200,6 +204,8 @@ func (s *encoder) document(document Document) (map[string]any, error) {
 	case *Graph:
 		return node.render(s)
 	case *MultiTypedEntity:
+		return node.render(s)
+	case *Reference:
 		return node.render(s)
 	default:
 		return document.ToArray()

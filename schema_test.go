@@ -138,6 +138,19 @@ func TestScriptSafetyAndEncodingErrors(t *testing.T) {
 	if _, err := graph.ToJSON(); !errors.Is(err, schema.ErrCycle) {
 		t.Fatalf("graph cycle: %v", err)
 	}
+	deep := schema.Thing().Identifier("#leaf").Referenced()
+	for range 1001 {
+		deep = schema.Thing().Identifier([]any{deep}).Referenced()
+	}
+	if _, err := deep.ToArray(); !errors.Is(err, schema.ErrCycle) {
+		t.Fatalf("reference depth: %v", err)
+	}
+	target := schema.Thing()
+	ref := target.Referenced()
+	target.Identifier(map[string]any{"self": ref})
+	if script, err := ref.ToScript(); !errors.Is(err, schema.ErrCycle) || script != "" {
+		t.Fatalf("reference identifier cycle: %q %v", script, err)
+	}
 }
 
 func TestGraphMembershipVisibilityAndOrdering(t *testing.T) {

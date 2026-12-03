@@ -45,6 +45,8 @@ The `identifier` key is replaced by `@id` for simple identifiers. A typed identi
 
 Use `entity.Referenced()` to include only the entity's current `@id`. Identifiers assigned later are resolved at render time. References retain their targets through Go's garbage collector, so circular reference links do not require manual lifetime management. A missing identifier renders as `{"@id":null}`. Calling `ToScript` on a reference renders its complete target, matching PHP.
 
+References share the document's cycle and depth checks. Circular links through ordinary string identifiers are safe. An identifier collection that recursively includes its own reference, or exceeds the 1,000-level nesting limit, returns `ErrCycle` instead of recursing without a bound.
+
 I recommend double checking your structured data with [Google's rich results test](https://search.google.com/test/rich-results).
 
 Continue with [advanced usage](advanced-usage), [graphs](graphs) and [multi-typed entities](multi-typed-entities).
