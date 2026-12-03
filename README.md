@@ -4,7 +4,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/spatie/schema-org-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/schema-org-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/spatie/schema-org-go.svg)](https://pkg.go.dev/github.com/spatie/schema-org-go)
 
-`schema-org-go` provides a fluent builder for Schema.org types and their properties. The generated API covers 925 types, 1,529 properties and 536 enumeration values from Schema.org 30.0. It has no runtime dependencies.
+`schema-org-go` provides a fluent builder for Schema.org types and their properties. The code is generated from Schema.org's JSON-LD standards file, so it provides constructors and methods for the entire non-primitive vocabulary.
 
 ```go
 package examples
@@ -12,11 +12,11 @@ package examples
 import schema "github.com/spatie/schema-org-go"
 
 func render() (string, error) {
-    return schema.LocalBusiness().
-        Name("Spatie").
-        Email("info@spatie.be").
-        ContactPoint(schema.ContactPoint().AreaServed("Worldwide")).
-        ToScript()
+	return schema.LocalBusiness().
+		Name("Spatie").
+		Email("info@spatie.be").
+		ContactPoint(schema.ContactPoint().AreaServed("Worldwide")).
+		ToScript()
 }
 ```
 
@@ -38,11 +38,13 @@ go get github.com/spatie/schema-org-go@v0.1.1
 
 ## Usage
 
-All types can be instantiated through package functions such as `schema.LocalBusiness()`, or with `schema.New("LocalBusiness")`. Each returns a live `*schema.Entity`. Properties accept scalars, slices, string-keyed maps, nested documents, `time.Time`, `fmt.Stringer` and `json.Marshaler` values.
+All types can be instantiated through package functions such as `schema.LocalBusiness()`, or with `schema.New("LocalBusiness")`.
 
-Use `SetProperty`, `GetProperty`, `GetProperties`, `HasProperty` and `RemoveProperty` for custom properties. `AddProperties` sets several properties at once. Nil and empty strings are ignored, while false, zero and empty collections are retained. `When` conditionally modifies a builder without breaking a chain.
+All properties also accept slices of the expected data type. For example, `SameAs` accepts a string or a slice of strings.
 
-`ToArray` returns a normalized `map[string]any`, `ToJSON` returns JSON bytes and `ToScript` renders a JSON-LD script tag. They return errors for invalid values. Entities, graphs and multi-typed entities also implement `json.Marshaler`. JSON object keys are sorted by Go's encoder, not by assignment order.
+Types can be converted to a map with `ToArray`, encoded as JSON with `ToJSON`, or rendered to a script with `ToScript`. These methods return an error. You can also use `json.Marshal`.
+
+I recommend double checking your structured data with [Google's rich results test](https://search.google.com/test/rich-results).
 
 ### Enumerations
 
@@ -50,11 +52,13 @@ Enumeration constants include their parent type, for example `schema.BookFormatT
 
 ### Identifier
 
-`Identifier("#spatie")` renders as `@id`. A typed identifier such as `Identifier(schema.PropertyValue())` remains under `identifier`. `Referenced()` resolves the current identifier at render time without serializing the complete target, allowing circular links.
+The `identifier` key is replaced by `@id` for simple string identifiers, following JSON-LD syntax.
 
 ### Advanced usage
 
-Use `schema.New("MyType").SetProperty("foo", "bar")` for an extension type. Embed `*schema.Entity` and implement `ToArray` to customize serialization. Collections and nested properties preserve your custom implementation. See [advanced usage](docs/advanced-usage.md) for an executable example.
+If you need to set a custom property, use `SetProperty("foo", "bar")`. Retrieve it with `GetProperty("foo")`, or supply a default with `GetProperty("missing", "fallback")`.
+
+Use `GetProperties` to retrieve all properties as a map, or `AddProperties` to set several at once. `GetContext` and `GetType` return the context and type. See [advanced usage](docs/advanced-usage.md) to customize serialization.
 
 ### Graph - multiple items
 
@@ -64,16 +68,18 @@ package examples
 import schema "github.com/spatie/schema-org-go"
 
 func render() (string, error) {
-    graph := schema.NewGraph()
-    graph.Product().Name("My cool Product").Brand(graph.Organization())
-    graph.Hide("Organization")
-    graph.Organization().Name("My awesome Company")
+	graph := schema.NewGraph()
+	graph.Product().Name("My cool Product").Brand(graph.Organization())
+	graph.Hide("Organization")
+	graph.Organization().Name("My awesome Company")
 
-    return graph.ToScript()
+	return graph.ToScript()
 }
 ```
 
-Graph nodes can have a local key, such as `graph.Person("freekmurze")`. Keys default to `"default"` and do not become JSON-LD identifiers. `Add` rejects duplicates, `Set` replaces, and `Get` returns the original node, including custom implementations. `Hide` and `Show` affect one key, `HideAll` and `ShowAll` affect a whole type. Hidden helpers can still appear inside other nodes.
+The graph is a collection of schemas that can link to each other and hide helper schemas from the script tag.
+
+For multiple nodes of the same type, supply a local key such as `graph.Person("freekmurze")`. Without a key, `"default"` is used. See [graph node identifiers](docs/graphs.md#graph-node-identifiers).
 
 ### Multi typed entities
 
@@ -83,9 +89,7 @@ See the [documentation](https://spatie.be/docs/schema-org-go/v1/introduction) or
 
 ## Known issues
 
-Builders are mutable and are not safe for concurrent modification. Use `Referenced()` for circular relationships. Cycles in serialized values and documents nested more than 1,000 levels return `ErrCycle`, including collections inside reference identifiers. Custom serializers own their validation and cycle handling.
-
-This is a vocabulary builder, not a Schema.org validator. Property setters are available on every entity and accept `any`, matching PHP's permissive runtime behavior rather than enforcing its documented property ranges. Schema.org primitive data types use Go values rather than constructors. `ThreeDimensionalModel()` emits the wire type `3DModel`.
+The package builds structured data but does not validate it against Schema.org property ranges or Google's requirements. Schema.org primitive data types use Go values rather than constructors. Builders must not be modified concurrently.
 
 ## Testing
 

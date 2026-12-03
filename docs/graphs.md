@@ -11,16 +11,16 @@ package examples
 import schema "github.com/spatie/schema-org-go"
 
 func render() (string, error) {
-    graph := schema.NewGraph()
-    graph.Product().Name("My cool Product").Brand(graph.Organization())
-    graph.Hide("Organization")
-    graph.Organization().Name("My awesome Company")
+	graph := schema.NewGraph()
+	graph.Product().Name("My cool Product").Brand(graph.Organization())
+	graph.Hide("Organization")
+	graph.Organization().Name("My awesome Company")
 
-    return graph.ToScript()
+	return graph.ToScript()
 }
 ```
 
-The organization remains accessible and appears inside the product even though it is hidden from `@graph`. Nested types remain live until rendering.
+The organization remains accessible and appears inside the product even though it is hidden from `@graph`.
 
 ## Graph node identifiers
 
@@ -32,24 +32,16 @@ package examples
 import schema "github.com/spatie/schema-org-go"
 
 func render() ([]byte, error) {
-    graph := schema.NewGraph()
-    graph.Person("freekmurze").GivenName("Freek").FamilyName("Van der Herten")
-    graph.Person("sebastiandedeyne").GivenName("Sebastian").FamilyName("De Deyne")
-    graph.Person("random").Name("Random Person")
-    graph.Hide("Person", "random")
+	graph := schema.NewGraph()
+	graph.Person("freekmurze").GivenName("Freek").FamilyName("Van der Herten")
+	graph.Person("sebastiandedeyne").GivenName("Sebastian").FamilyName("De Deyne")
+	graph.Person("random").Name("Random Person")
+	graph.Hide("Person", "random")
 
-    return graph.ToJSON()
+	return graph.ToJSON()
 }
 ```
 
 If you do not provide a key, the reserved key `"default"` is used. These local keys do not become JSON-LD `@id` values. Use `Identifier` on each entity when you need an identifier in the output.
 
-`Add(node, key)` returns `ErrAlreadyExists` when occupied. `Set(node, key)` inserts or replaces without moving an existing node. `Get(typeName, key)` returns the original `schema.Type` or `ErrNotFound`. Use its `Builder()` method for generic fluent property access. `GetOrCreate(typeName, key)` accepts generated vocabulary names and returns `ErrInvalidType` for unknown names. For custom types, use `Add` or `Set`.
-
-`Has` includes hidden nodes. `Remove` removes membership and reports whether the node existed. `GetNodes` returns a copy of membership with live node pointers. Nodes render grouped by type in first-insertion order, and by key insertion order within each type, matching PHP.
-
-## Visibility and context
-
-`Hide(typeName, key)` and `Show(typeName, key)` affect one key, defaulting to `"default"`. `HideAll(typeName)` and `ShowAll(typeName)` affect an entire type. Showing one key after hiding its type keeps the other existing nodes hidden. Nodes created afterward are shown, matching PHP's snapshot behavior. Showing a key before creating it also works.
-
-Use `SetContext` to supply a custom string, context map or array. Nil restores the default `https://schema.org` context. `SetNonce` adds a CSP nonce to script output. `When(condition, func(*schema.Graph))` conditionally changes a graph.
+Use `Hide` and `Show` to change the visibility of one node, or `HideAll` and `ShowAll` for every node of a type.

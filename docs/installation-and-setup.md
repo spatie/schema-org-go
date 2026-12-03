@@ -11,6 +11,4 @@ go get github.com/spatie/schema-org-go@v0.1.1
 
 The module path is `github.com/spatie/schema-org-go`, and the package name is `schema`.
 
-No framework, external binary, registry token or runtime dependency is required.
-
-The first release is `v0.1.0`. Future releases only advance the patch version, including breaking changes. Check the changelog before updating. The documentation's `v1` URL is a website alias, not the Go module version.
+No framework or external binary is required.
