@@ -7,24 +7,16 @@
 `schema-org-go` provides a fluent builder for Schema.org types and their properties. The generated API covers 925 types, 1,529 properties and 536 enumeration values from Schema.org 30.0. It has no runtime dependencies.
 
 ```go
-package main
+package examples
 
-import (
-    "fmt"
-    schema "github.com/spatie/schema-org-go"
-)
+import schema "github.com/spatie/schema-org-go"
 
-func main() {
-    business := schema.LocalBusiness().
+func render() (string, error) {
+    return schema.LocalBusiness().
         Name("Spatie").
         Email("info@spatie.be").
-        ContactPoint(schema.ContactPoint().AreaServed("Worldwide"))
-
-    script, err := business.ToScript()
-    if err != nil {
-        panic(err)
-    }
-    fmt.Println(script)
+        ContactPoint(schema.ContactPoint().AreaServed("Worldwide")).
+        ToScript()
 }
 ```
 
@@ -67,24 +59,17 @@ Use `schema.New("MyType").SetProperty("foo", "bar")` for an extension type. Embe
 ### Graph - multiple items
 
 ```go
-package main
+package examples
 
-import (
-    "fmt"
-    schema "github.com/spatie/schema-org-go"
-)
+import schema "github.com/spatie/schema-org-go"
 
-func main() {
+func render() (string, error) {
     graph := schema.NewGraph()
     graph.Product().Name("My cool Product").Brand(graph.Organization())
     graph.Hide("Organization")
     graph.Organization().Name("My awesome Company")
 
-    script, err := graph.ToScript()
-    if err != nil {
-        panic(err)
-    }
-    fmt.Println(script)
+    return graph.ToScript()
 }
 ```
 

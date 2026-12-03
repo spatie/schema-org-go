@@ -4,14 +4,11 @@ weight: 3
 ---
 
 ```go
-package main
+package examples
 
-import (
-    "fmt"
-    schema "github.com/spatie/schema-org-go"
-)
+import schema "github.com/spatie/schema-org-go"
 
-func main() {
+func render() (string, error) {
     business := schema.LocalBusiness().Name("Spatie").
         ContactPoint(schema.ContactPoint().AreaServed("Worldwide"))
     business.SameAs([]string{"https://spatie.be", "https://github.com/spatie"})
@@ -19,11 +16,7 @@ func main() {
         entity.Email("info@spatie.be")
     })
 
-    script, err := business.SetNonce("your-csp-nonce").ToScript()
-    if err != nil {
-        panic(err)
-    }
-    fmt.Println(script)
+    return business.SetNonce("your-csp-nonce").ToScript()
 }
 ```
 

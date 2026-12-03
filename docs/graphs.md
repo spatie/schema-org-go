@@ -6,24 +6,17 @@ weight: 5
 The graph is a collection of schemas that can link to each other and prevent helper schemas from being rendered as top-level nodes in the script tag. Generated accessors get an already created or new instance of the requested type.
 
 ```go
-package main
+package examples
 
-import (
-    "fmt"
-    schema "github.com/spatie/schema-org-go"
-)
+import schema "github.com/spatie/schema-org-go"
 
-func main() {
+func render() (string, error) {
     graph := schema.NewGraph()
     graph.Product().Name("My cool Product").Brand(graph.Organization())
     graph.Hide("Organization")
     graph.Organization().Name("My awesome Company")
 
-    script, err := graph.ToScript()
-    if err != nil {
-        panic(err)
-    }
-    fmt.Println(script)
+    return graph.ToScript()
 }
 ```
 
@@ -34,25 +27,18 @@ The organization remains accessible and appears inside the product even though i
 Sometimes you need to keep track of multiple nodes of the same type, for example several people in your organization. Supply a local key to any generated graph accessor.
 
 ```go
-package main
+package examples
 
-import (
-    "fmt"
-    schema "github.com/spatie/schema-org-go"
-)
+import schema "github.com/spatie/schema-org-go"
 
-func main() {
+func render() ([]byte, error) {
     graph := schema.NewGraph()
     graph.Person("freekmurze").GivenName("Freek").FamilyName("Van der Herten")
     graph.Person("sebastiandedeyne").GivenName("Sebastian").FamilyName("De Deyne")
     graph.Person("random").Name("Random Person")
     graph.Hide("Person", "random")
 
-    data, err := graph.ToJSON()
-    if err != nil {
-        panic(err)
-    }
-    fmt.Println(string(data))
+    return graph.ToJSON()
 }
 ```
 

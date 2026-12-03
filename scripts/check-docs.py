@@ -14,7 +14,19 @@ with tempfile.TemporaryDirectory(dir=SCRATCH) as directory:
     for path in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
         for index, code in enumerate(re.findall(r"```go\n(.*?)```", path.read_text(encoding="utf-8"), re.S)):
             example = Path(directory) / f"example_{count}.go"
-            example.write_text(code, encoding="utf-8", newline="\n")
+            program = code.replace("package examples", "package main", 1)
+            program += '''
+func main() {
+    result, err := render()
+    if err != nil {
+        panic(err)
+    }
+    if len(result) == 0 {
+        panic("render returned empty output")
+    }
+}
+'''
+            example.write_text(program, encoding="utf-8", newline="\n")
             subprocess.run(["go", "run", str(example)], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
             print(f"Passed {path.relative_to(ROOT)} example {index + 1}")
             count += 1

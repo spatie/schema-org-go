@@ -10,12 +10,9 @@ All explicitly assigned properties can be retrieved as a map with `GetProperties
 Context and type can be retrieved with `GetContext` and `GetType`. For custom types, use `schema.New("MyType")`. For custom serialization, embed `*schema.Entity` and implement `ToArray`.
 
 ```go
-package main
+package examples
 
-import (
-    "fmt"
-    schema "github.com/spatie/schema-org-go"
-)
+import schema "github.com/spatie/schema-org-go"
 
 type Business struct {
     *schema.Entity
@@ -30,16 +27,12 @@ func (business *Business) ToArray() (map[string]any, error) {
     return properties, nil
 }
 
-func main() {
+func render() ([]byte, error) {
     business := &Business{Entity: schema.LocalBusiness().Name("Spatie")}
     graph := schema.NewGraph().Set(business)
     graph.LocalBusiness().Email("info@spatie.be")
 
-    data, err := schema.ToJSON(graph)
-    if err != nil {
-        panic(err)
-    }
-    fmt.Println(string(data))
+    return schema.ToJSON(graph)
 }
 ```
 

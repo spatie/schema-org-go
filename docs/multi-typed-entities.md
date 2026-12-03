@@ -6,14 +6,11 @@ weight: 6
 Schema.org allows [multi typed entities](https://github.com/schemaorg/schemaorg/wiki/How-to-use-Multi-Typed-Entities-or-MTEs). Use `MultiTypedEntity`, which works similarly to the graph.
 
 ```go
-package main
+package examples
 
-import (
-    "fmt"
-    schema "github.com/spatie/schema-org-go"
-)
+import schema "github.com/spatie/schema-org-go"
 
-func main() {
+func render() ([]byte, error) {
     entity := schema.NewMultiTypedEntity()
     entity.HotelRoom().Name("The Presidential Suite")
     entity.Product().Offers(schema.Offer().
@@ -21,11 +18,7 @@ func main() {
     entity.Product().AggregateRating(schema.AggregateRating().
         BestRating(5).WorstRating(4))
 
-    data, err := entity.ToJSON()
-    if err != nil {
-        panic(err)
-    }
-    fmt.Println(string(data))
+    return entity.ToJSON()
 }
 ```
 
